@@ -4,6 +4,7 @@ import sys
 import datetime
 import uuid
 import json
+import os
 
 command = sys.argv[1]
 
@@ -20,13 +21,11 @@ def add_fn():
         json.dump(entry, json_file)
         json_file.write('\n')
 
-
 def list_fn():
     with open('entries.json', 'r', encoding='utf-8') as json_file:
         lines = json_file.readlines()
         for line in reversed(lines):
             print(line)
-
 
 def view_fn(view_id):
     with open('entries.json', 'r', encoding='utf-8') as json_file:
@@ -40,14 +39,17 @@ def search_fn(search_keyword):
         for line in json_file:
             if not line.strip():
                 continue
-                
             entry = json.loads(line)
-                
             if ((search_keyword in entry['title']) or (search_keyword in entry['body']) or (search_keyword in entry['tags'])):
                 print(f"ID: {entry['entry_id']} \n Title: {entry['title']} \n Body: {entry['body']} \n Tags: {entry['tags']}")
                     
-def delete_fn():
-    pass
+def delete_fn(delete_id):
+    with open('entries.json', 'r', encoding='utf-8') as json_file:
+        with open('temp.json', 'w', encoding='utf-8') as temp_file:
+            for line in json_file:
+                if str(delete_id) not in line.strip("\n"):
+                    temp_file.write(line)
+    os.replace('temp.json', 'entries.json')
 
 
 def stats_fn():
@@ -71,7 +73,10 @@ def main():
         args = parser.parse_args()
         search_fn(args.search_keyword)
     elif command == 'delete':
-        pass
+        parser.add_argument('delete')
+        parser.add_argument('delete_id')
+        args = parser.parse_args()
+        delete_fn(args.delete_id)
     elif command == 'stats':
         pass
     else:
