@@ -28,9 +28,12 @@ def list_fn():
             print(line)
 
 
-def view_fn():
-    pass
-
+def view_fn(view_id):
+    with open('entries.json', 'r', encoding='utf-8') as json_file:
+        lines = json_file.readlines()
+        for line in lines:
+            if str(view_id) in line.strip("\n"):
+                print(line)
 
 def search_fn():
     pass
@@ -51,7 +54,10 @@ def main():
     elif command == 'list':
         list_fn()
     elif command == 'view':
-        pass
+        parser.add_argument('view')
+        parser.add_argument('view_id')
+        args = parser.parse_args()
+        view_fn(args.view_id)
     elif command == 'search':
         pass
     elif command == 'delete':
