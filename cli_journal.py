@@ -5,6 +5,7 @@ import datetime
 import uuid
 import json
 import os
+from collections import Counter
 
 command = sys.argv[1]
 
@@ -51,10 +52,15 @@ def delete_fn(delete_id):
                     temp_file.write(line)
     os.replace('temp.json', 'entries.json')
 
-
 def stats_fn():
-    pass
-
+    list_fn()
+    tags_list = list()
+    with open("entries.json", "r", encoding='utf-8') as json_file:
+            for line in json_file:
+                entry = json.loads(line)
+                tags_list.extend(entry.get('tags', []))
+    print(f"Number of total tags: {len(tags_list)}")
+    print(f"Number of each tags: {Counter(tags_list)}")
 
 def main():
     parser = argparse.ArgumentParser(prog='entries.py')
@@ -78,10 +84,9 @@ def main():
         args = parser.parse_args()
         delete_fn(args.delete_id)
     elif command == 'stats':
-        pass
+        stats_fn()
     else:
         pass
-
 
 if __name__ == '__main__':
     main()
