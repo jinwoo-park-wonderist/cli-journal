@@ -12,13 +12,16 @@ command = sys.argv[1]
 def add_fn():
     with open('entries.json', 'a', encoding='utf-8') as json_file:
         entry = dict()
-
+        title = input("title: ").strip()
+        body = input("body: ").strip()
+        if not title or not body:
+            print("Title and Body can't be empty.")
+            return
         entry['entry_id'] = str(uuid.uuid4())
-        entry['title'] = input("title: ")
-        entry['body'] = input("body: ")
+        entry['title'] = title 
+        entry['body'] = body
         entry['tags'] = input("tag: ").split(',')
         entry['date_time'] = str(datetime.datetime.now())
-
         json.dump(entry, json_file)
         json_file.write('\n')
 
@@ -29,13 +32,18 @@ def list_fn():
             print(line)
 
 def view_fn(view_id):
+    chk = 0
     with open('entries.json', 'r', encoding='utf-8') as json_file:
         lines = json_file.readlines()
         for line in lines:
             if str(view_id) in line.strip("\n"):
                 print(line)
+                chk += 1
+    if chk == 0:
+        print(f"There's no entry with id: {view_id}.")
 
 def search_fn(search_keyword):
+    chk = 0
     with open('entries.json', 'r', encoding='utf-8') as json_file:
         for line in json_file:
             if not line.strip():
@@ -43,14 +51,23 @@ def search_fn(search_keyword):
             entry = json.loads(line)
             if ((search_keyword in entry['title']) or (search_keyword in entry['body']) or (search_keyword in entry['tags'])):
                 print(f"ID: {entry['entry_id']} \n Title: {entry['title']} \n Body: {entry['body']} \n Tags: {entry['tags']}")
+                chk += 1
+    if chk == 0:
+        print("No matching keyword.")
                     
 def delete_fn(delete_id):
+    chk = 0
     with open('entries.json', 'r', encoding='utf-8') as json_file:
         with open('temp.json', 'w', encoding='utf-8') as temp_file:
             for line in json_file:
                 if str(delete_id) not in line.strip("\n"):
                     temp_file.write(line)
+                else:
+                    chk += 1
+                
     os.replace('temp.json', 'entries.json')
+    if chk == 0:
+        print(f"There's no entry with id: {delete_id}.")
 
 def stats_fn():
     list_fn()
@@ -59,7 +76,7 @@ def stats_fn():
             for line in json_file:
                 entry = json.loads(line)
                 tags_list.extend(entry.get('tags', []))
-    print(f"Number of total tags: {len(tags_list)}")
+    print(f"Total Number of tags: {len(tags_list)}")
     print(f"Number of each tags: {Counter(tags_list)}")
 
 def main():
@@ -86,7 +103,9 @@ def main():
     elif command == 'stats':
         stats_fn()
     else:
-        pass
+        print("Use command properly")
+        print("Available Commands: add, list, view <id>, search <id>, stats")
+        print("e.g. python3 <filename> command")
 
 if __name__ == '__main__':
     main()
