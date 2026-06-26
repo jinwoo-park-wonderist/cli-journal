@@ -35,10 +35,17 @@ def view_fn(view_id):
             if str(view_id) in line.strip("\n"):
                 print(line)
 
-def search_fn():
-    pass
-
-
+def search_fn(search_keyword):
+    with open('entries.json', 'r', encoding='utf-8') as json_file:
+        for line in json_file:
+            if not line.strip():
+                continue
+                
+            entry = json.loads(line)
+                
+            if ((search_keyword in entry['title']) or (search_keyword in entry['body']) or (search_keyword in entry['tags'])):
+                print(f"ID: {entry['entry_id']} \n Title: {entry['title']} \n Body: {entry['body']} \n Tags: {entry['tags']}")
+                    
 def delete_fn():
     pass
 
@@ -59,7 +66,10 @@ def main():
         args = parser.parse_args()
         view_fn(args.view_id)
     elif command == 'search':
-        pass
+        parser.add_argument('search')
+        parser.add_argument('search_keyword')
+        args = parser.parse_args()
+        search_fn(args.search_keyword)
     elif command == 'delete':
         pass
     elif command == 'stats':
