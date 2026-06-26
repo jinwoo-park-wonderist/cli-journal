@@ -22,7 +22,10 @@ def add_fn():
 
 
 def list_fn():
-    pass
+    with open('entries.json', 'r', encoding='utf-8') as json_file:
+        lines = json_file.readlines()
+        for line in reversed(lines):
+            print(line)
 
 
 def view_fn():
@@ -46,7 +49,7 @@ def main():
     if command == 'add':
         add_fn()
     elif command == 'list':
-        pass
+        list_fn()
     elif command == 'view':
         pass
     elif command == 'search':
