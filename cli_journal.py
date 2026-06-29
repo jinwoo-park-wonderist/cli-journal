@@ -35,6 +35,7 @@ def view_fn(view_id):
     chk = 0
     with open('entries.json', 'r', encoding='utf-8') as json_file:
         lines = json_file.readlines()
+        # review: What if lines include million rows of data?
         for line in lines:
             if str(view_id) in line.strip("\n"):
                 print(line)
@@ -57,6 +58,7 @@ def search_fn(search_keyword):
                     
 def delete_fn(delete_id):
     chk = 0
+    # review: What happened if exception occured in innner with ~?
     with open('entries.json', 'r', encoding='utf-8') as json_file:
         with open('temp.json', 'w', encoding='utf-8') as temp_file:
             for line in json_file:
@@ -81,6 +83,7 @@ def stats_fn():
 
 def main():
     parser = argparse.ArgumentParser(prog='entries.py')
+    # review: There're options like dict, tuple to replace if ~ else.
     if command == 'add':
         add_fn()
     elif command == 'list':
@@ -109,3 +112,12 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+'''
+key points to remember in code reviews:
+
+- Consider that the probability of errors increases as the amount of code grows.
+- Develop a habit of writing code with the assumption that large volumes of data will be processed.
+- When using specific syntax or features, don't just use them—think through how they actually work under the hood.
+- Write code with as many edge cases and potential exceptions in mind as possible.
+'''
